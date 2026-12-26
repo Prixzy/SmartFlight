@@ -12,7 +12,7 @@ All notable changes to **SmartFlight** are documented in this file.
 
 - The flight map tooltip is easier to read. Everything SmartFlight adds is in its own box, the direct price no longer shows twice, prices use coin icons, and a split says in plain words how it compares ("3m 16s (54%) longer").
 - The flight map tooltip moves to another side of the flight master when it would cover the route drawn on the map.
-- The green line on the flight map follows the way each ticket flies, also through flight masters where you don't land. It used to go straight from stop to stop. Rings still mark only your stops. It runs just beside the game's own route line, so you can tell the two apart.
+- The green line on the flight map follows the way each ticket flies, also through flight masters where you don't land. It used to go straight from stop to stop. Rings still mark only your stops. It is dashed, so you can tell it from the game's own route line underneath.
 - Times of an hour or more show as hours and minutes ("20h 34m" instead of "1234m 5s"), such as your total time in the air.
 
 ### Fixed

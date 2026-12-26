@@ -1669,7 +1669,10 @@ test("the green line follows the way each ticket flies", function()
   fire("TAXIMAP_CLOSED")
 end)
 
-test("the green line runs beside the game's line, to the right as flown", function()
+test("with an offset the green line runs beside the game's line, to the right as flown", function()
+  local style = ns.MAP_LINE_STYLE
+  local offset, dash = style.offset, style.dash
+  style.offset, style.dash = 6, 0
   local places = { A = { 0, 0 }, B = { 100, 0 }, C = { 100, 100 }, D = { 0, 5 } }
   local buttons = {}
   for name, place in pairs(places) do
@@ -1704,6 +1707,38 @@ test("the green line runs beside the game's line, to the right as flown", functi
   eq(drawn({ "A", "B", "D" }), "A(0.0,-6.0)>B(0.0,-6.0) B(0.3,6.0)>D(0.3,6.0)", "too sharp to join")
   buttons.C.GetCenter = function() end
   eq(drawn({ "B", "C" }), "B(0.0,0.0)>C(0.0,0.0)", "no place known: straight")
+  ns.ClearRouteOnMap()
+  style.offset, style.dash = offset, dash
+end)
+
+test("the green line is dashed, on the game's line, with a dash at both ends", function()
+  local function node(name, x, y)
+    return { name = name, GetCenter = function()
+      return x, y
+    end }
+  end
+  local buttons = { A = node("A", 0, 0), B = node("B", 100, 0), C = node("C", 110, 0), D = { name = "D" } }
+  local function drawn(path)
+    ns.ShowRouteOnMap(path, function(name)
+      return buttons[name]
+    end)
+    local out = {}
+    for _, o in ipairs(created) do
+      if o.startPoint and o.shown then
+        local a, b = o.startPoint, o.endPoint
+        out[#out + 1] = (string.format("%s %.0f,%.0f>%s %.0f,%.0f", a[1].name, a[2], a[3], b[1].name, b[2], b[3])
+          :gsub("%-0", "0"))
+      end
+    end
+    return out
+  end
+  local out = drawn({ "A", "B" })
+  eq(#out, 8, "eight dashes over 100 units")
+  eq(out[1], "A 0,0>A 8,0", "starts with a dash")
+  eq(out[8], "A 92,0>A 100,0", "ends with a dash")
+  out = drawn({ "B", "C" })
+  eq(table.concat(out, " "), "B 0,0>C 0,0", "too short for two dashes: solid, and no old dashes left")
+  eq(table.concat(drawn({ "A", "D" }), " "), "A 0,0>D 0,0", "no place known: solid")
   ns.ClearRouteOnMap()
 end)
 
