@@ -220,7 +220,10 @@ that the real client behaves like the stubs.
   calls `ns.RefreshUI()`, which refreshes both; total saved, "More" (opens the window), logo.
 - **Map overlay** (`MapOverlay.lua`), unless `mapDrawings` is off (then `RefreshMapRoute` clears
   it; tooltips and the panel are unchanged): the rest of the trip under way, else the offer, as a green
-  line along the way each ticket flies (`TicketRoute`; rings only where the player lands), numbered rings on the stops and a gold ring on the destination. During
+  line along the way each ticket flies (`TicketRoute`; rings only where the player lands), numbered rings on the stops and a gold ring on the destination. The line runs 6 units to
+  the right of the straight way between two nodes, as flown, so it doesn't cover the game's own route line
+  and the way there and back don't cover each other. Lines are joined at corners up to 120°; sharper turns
+  aren't joined. Without button positions the line is straight. During
   a trip, the next stop gets a bigger ring labelled "Next" (e.g. when Fly On at stops is off or
   Shift was held).
   Anchored to the node buttons: the button the hover hook received, else `TaxiButton<index>`.

@@ -8,6 +8,11 @@ local _, ns = ...
 local RING_TEXTURE = "Interface\\TaxiFrame\\UI-Taxi-Icon-Highlight" -- used by the classic TaxiFrame
 local STOP_COLOR = { 0.2, 1, 0.4 }
 local GOAL_COLOR = { 1, 0.82, 0 }
+-- The game draws its own route line from node to node, so ours runs this far beside it.
+local LINE_OFFSET = 6
+-- A corner sharper than this (cosine of the turn: 120 degrees) isn't joined, or the corner point
+-- would stick far out.
+local SHARPEST_JOIN = -0.5
 
 local overlay
 local lines, rings, labels = {}, {}, {}
@@ -58,19 +63,70 @@ function ns.ClearRouteOnMap()
   end
 end
 
--- Draws the lines of one ticket.
-local function DrawTicket(route, buttonOf)
+-- Adds the segments of one ticket.
+local function AddTicket(route, buttonOf)
   local prev
   for _, name in ipairs(route) do
     local b = buttonOf(name)
     if b and prev then
-      local l = Line(#segments + 1)
-      l:SetStartPoint("CENTER", prev)
-      l:SetEndPoint("CENTER", b)
-      l:Show()
       segments[#segments + 1] = { prev, b }
     end
     prev = b or prev
+  end
+end
+
+-- The unit vector pointing right of the way from one node button to the next, or nil if their
+-- places can't be read.
+local function RightOf(from, to)
+  if not (from.GetCenter and to.GetCenter) then
+    return nil
+  end
+  local x1, y1 = from:GetCenter()
+  local x2, y2 = to:GetCenter()
+  for _, v in ipairs({ x1 or false, y1 or false, x2 or false, y2 or false }) do
+    if not v or (issecretvalue and issecretvalue(v)) then
+      return nil
+    end
+  end
+  local dx, dy = x2 - x1, y2 - y1
+  local length = math.sqrt(dx * dx + dy * dy)
+  if length == 0 then
+    return nil
+  end
+  return { dy / length, -dx / length }
+end
+
+-- How far from the node two segments meet so that both stay LINE_OFFSET to the right, or nil if
+-- they can't be joined there.
+local function Corner(a, b)
+  if not (a and b) then
+    return nil
+  end
+  local cos = a[1] * b[1] + a[2] * b[2]
+  if cos < SHARPEST_JOIN then
+    return nil
+  end
+  local scale = LINE_OFFSET / (1 + cos)
+  return { (a[1] + b[1]) * scale, (a[2] + b[2]) * scale }
+end
+
+-- Draws the segments, each beside the straight way between its two nodes: to the right as flown,
+-- so the way there and the way back don't cover each other.
+local function DrawSegments()
+  local right = {}
+  for i, segment in ipairs(segments) do
+    right[i] = RightOf(segment[1], segment[2])
+  end
+  for i, segment in ipairs(segments) do
+    local n = right[i]
+    local own = n and { n[1] * LINE_OFFSET, n[2] * LINE_OFFSET } or { 0, 0 }
+    local before, after = segments[i - 1], segments[i + 1]
+    local from = before and before[2] == segment[1] and Corner(right[i - 1], n) or own
+    local to = after and after[1] == segment[2] and Corner(n, right[i + 1]) or own
+    local l = Line(i)
+    l:SetStartPoint("CENTER", segment[1], from[1], from[2])
+    l:SetEndPoint("CENTER", segment[2], to[1], to[2])
+    l:Show()
   end
 end
 
@@ -88,7 +144,7 @@ function ns.ShowRouteOnMap(path, buttonOf, nextLabel, routeOf)
   for i = 2, #path do
     local b = buttonOf(path[i])
     if b then
-      DrawTicket(routeOf and routeOf(from, path[i]) or { from, path[i] }, buttonOf)
+      AddTicket(routeOf and routeOf(from, path[i]) or { from, path[i] }, buttonOf)
       local ring, label = Ring(i - 1)
       local color = (i == #path) and GOAL_COLOR or STOP_COLOR
       ring:SetVertexColor(color[1], color[2], color[3], 1)
@@ -115,6 +171,7 @@ function ns.ShowRouteOnMap(path, buttonOf, nextLabel, routeOf)
     end
     from = path[i]
   end
+  DrawSegments()
   return shown
 end
 
