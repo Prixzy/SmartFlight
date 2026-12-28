@@ -201,7 +201,7 @@ that the real client behaves like the stubs.
   "SmartFlight" title with the logo before it: the direct flight's time (its price only when it is unknown, 0 or missing
   from the game's own line above), and for a split the stops, price and time, each with its difference to the
   right; what the mode is about comes first. `(est.)` marks prices that rely on a guessed discount, and times added up from flight paths.
-  There is no frame around them (there was a box until 2026-12-28: another addon's line right below
+  An empty line ends them, so another addon's lines stand apart. There is no frame around them (there was a box until 2026-12-28: another addon's line right below
   touched it). Debug lines come after.
   **Place** (`PlaceMapTooltip`, after `GameTooltip:Show()`): when a route is drawn, the tooltip goes
   to the corner of the node where it covers the least of it (the game's own place, up and to the

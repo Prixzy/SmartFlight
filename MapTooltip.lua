@@ -108,6 +108,7 @@ function ns.AddMapTooltip(info)
       Line(GREY .. "Shift-click to take this route|r")
     end
   end
+  GameTooltip:AddLine(" ") -- sets other addons' lines apart from ours
 end
 
 -------------------------------------------------------------------------------

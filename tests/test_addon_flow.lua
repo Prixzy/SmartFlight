@@ -1139,12 +1139,12 @@ test("the flight map tooltip: SmartFlight's text, with no frame of its own", fun
     "|TInterface\\AddOns\\SmartFlight\\logo-emblem:16:16|t SmartFlight",
     "Direct flight || 3m 20s", " ", "Cheaper with a stop",
     "Buy a new ticket at Beta", "3s 0c (est.) || 7s 0c (70%) cheaper", "4m 25s || 1m 5s (33%) longer", " ",
-    "Shift-click to take this route" }, "\n"), "cheapest")
+    "Shift-click to take this route", " " }, "\n"), "cheapest")
   for _, f in ipairs(frames) do
     eq(f.parent == GameTooltip, false, "nothing of SmartFlight's sits on the game's tooltip")
   end
   hover(3)
-  eq(#tooltip, 3, "no split: only the direct flight's time")
+  eq(#tooltip, 4, "no split: only the direct flight's time, then the free line")
 
   local cost = TaxiNodeCost
   TaxiNodeCost = function() -- known on the last hover, now 0 again
