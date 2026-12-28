@@ -198,7 +198,7 @@ that the real client behaves like the stubs.
 ## UI
 
 - **Flight map tooltip** (`MapTooltip.lua`, flow step 3): lines on `GameTooltip` under a
-  "SmartFlight" title: the direct flight's time (its price only when it is unknown, 0 or missing
+  "SmartFlight" title with the logo before it: the direct flight's time (its price only when it is unknown, 0 or missing
   from the game's own line above), and for a split the stops, price and time, each with its difference to the
   right; what the mode is about comes first. `(est.)` marks prices that rely on a guessed discount, and times added up from flight paths.
   There is no frame around them (there was a box until 2026-12-28: another addon's line right below
@@ -287,8 +287,7 @@ that the real client behaves like the stubs.
 `Constants.LegacyConsts`, `DoesTemplateExist`, `IsShiftKeyDown`, `UnitName`, `date`, `strtrim`, `GameTooltip`, `TaxiFrame`,
 `UIParent`, `DEFAULT_CHAT_FRAME`, `SlashCmdList`, `UISpecialFrames`, `LibStub`,
 `UnitGUID`, `issecretvalue`, `C_Texture.GetAtlasInfo`, `C_CurrencyInfo.GetCoinTextureString`,
-`GameTooltip:AddDoubleLine`, `NumLines`, `GetLeftLine`
-and `SetAnchorType`, `GetScaledRect`;
+`GameTooltip:AddDoubleLine`, `GameTooltip:SetAnchorType`, `GetScaledRect`, `CreateLine`;
 templates `UIPanelButtonTemplate`, `UICheckButtonTemplate`, `BackdropTemplate`, `SearchBoxTemplate`,
 `UIPanelCloseButton`; events `ADDON_LOADED`, `TAXIMAP_OPENED`, `TAXIMAP_CLOSED`, `UPDATE_MOUSEOVER_UNIT`,
 `MODIFIER_STATE_CHANGED`, `PLAYER_CONTROL_GAINED`,
