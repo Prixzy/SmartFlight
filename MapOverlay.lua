@@ -16,8 +16,17 @@ ns.MAP_LINE_STYLE = STYLE
 -- would stick far out.
 local SHARPEST_JOIN = -0.5
 
+-- A crisp circle round a stopover, drawn with lines: a dark edge under the green one, so it shows
+-- on light and dark parts of the map.
+local CIRCLE_RADIUS, NEXT_CIRCLE_RADIUS = 14, 18
+local CIRCLE_SIDES = 24
+local CIRCLE_PARTS = { -- thickness, draw sublevel, color
+  { 6, 1, { 0, 0, 0, 0.8 } },
+  { 3, 2, { STOP_COLOR[1], STOP_COLOR[2], STOP_COLOR[3], 1 } },
+}
+
 local overlay
-local lines, rings, labels = {}, {}, {}
+local lines, rings, labels, circles = {}, {}, {}, {}
 local segments = {} -- the lines on the map now: { from, to } node buttons
 
 local function EnsureOverlay()
@@ -47,9 +56,40 @@ local function Ring(i)
     r:SetBlendMode("ADD")
     rings[i] = r
     local t = overlay:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    t:SetDrawLayer("OVERLAY", 7) -- above the circles
+    local font = t:GetFont()
+    if font then
+      t:SetFont(font, 20, "THICKOUTLINE")
+    end
     labels[i] = t
   end
   return rings[i], labels[i]
+end
+
+-- Shows circle number i round a node button.
+local function ShowCircle(i, node, radius)
+  local circle = circles[i]
+  if not circle then
+    circle = {}
+    for _, part in ipairs(CIRCLE_PARTS) do
+      for side = 1, CIRCLE_SIDES do
+        local l = overlay:CreateLine(nil, "OVERLAY")
+        l:SetDrawLayer("OVERLAY", part[2])
+        l:SetThickness(part[1])
+        l:SetColorTexture(part[3][1], part[3][2], part[3][3], part[3][4])
+        circle[#circle + 1] = { line = l, side = side }
+      end
+    end
+    circles[i] = circle
+  end
+  local step = 2 * math.pi / CIRCLE_SIDES
+  for _, c in ipairs(circle) do
+    -- A little past both corners, so thick sides leave no notches.
+    local a, b = (c.side - 1.1) * step, (c.side + 0.1) * step
+    c.line:SetStartPoint("CENTER", node, radius * math.cos(a), radius * math.sin(a))
+    c.line:SetEndPoint("CENTER", node, radius * math.cos(b), radius * math.sin(b))
+    c.line:Show()
+  end
 end
 
 function ns.ClearRouteOnMap()
@@ -62,6 +102,11 @@ function ns.ClearRouteOnMap()
   end
   for _, t in pairs(labels) do
     t:Hide()
+  end
+  for _, circle in pairs(circles) do
+    for _, c in ipairs(circle) do
+      c.line:Hide()
+    end
   end
 end
 
@@ -186,17 +231,21 @@ function ns.ShowRouteOnMap(path, buttonOf, nextLabel, routeOf)
       ring:ClearAllPoints()
       ring:SetPoint("CENTER", b, "CENTER")
       ring:Show()
-      if nextLabel and i == 2 then
-        label:SetText(nextLabel)
+      local isNext = nextLabel and i == 2
+      local radius
+      if i < #path then
+        radius = isNext and NEXT_CIRCLE_RADIUS or CIRCLE_RADIUS
+        ShowCircle(i - 1, b, radius)
+      end
+      if isNext or radius then
+        label:SetText(isNext and nextLabel or tostring(i - 1))
         label:SetTextColor(color[1], color[2], color[3])
         label:ClearAllPoints()
-        label:SetPoint("BOTTOM", b, "TOP", 0, 6)
-        label:Show()
-      elseif i < #path then
-        label:SetText(tostring(i - 1))
-        label:SetTextColor(color[1], color[2], color[3])
-        label:ClearAllPoints()
-        label:SetPoint("BOTTOM", b, "TOP", 0, 2)
+        if radius then
+          label:SetPoint("BOTTOM", b, "CENTER", 0, radius + 3)
+        else
+          label:SetPoint("BOTTOM", b, "TOP", 0, 6)
+        end
         label:Show()
       end
       shown = shown + 1

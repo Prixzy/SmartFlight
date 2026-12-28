@@ -1689,8 +1689,8 @@ test("with an offset the green line runs beside the game's line, to the right as
     ns.ShowRouteOnMap(path, buttonOf, nil, routeOf)
     local out = {}
     for _, o in ipairs(created) do
-      if o.startPoint and o.shown then
-        local a, b = o.startPoint, o.endPoint
+      local a, b = o.startPoint, o.endPoint
+      if a and o.shown and a[1] ~= b[1] then -- not a stopover's circle
         out[#out + 1] = string.format("%s(%.1f,%.1f)>%s(%.1f,%.1f)", a[1].name or "?", a[2], a[3],
           b[1].name or "?", b[2], b[3])
       end
@@ -1739,6 +1739,40 @@ test("the green line is dashed, on the game's line, with a dash at both ends", f
   out = drawn({ "B", "C" })
   eq(table.concat(out, " "), "B 0,0>C 0,0", "too short for two dashes: solid, and no old dashes left")
   eq(table.concat(drawn({ "A", "D" }), " "), "A 0,0>D 0,0", "no place known: solid")
+  ns.ClearRouteOnMap()
+end)
+
+test("a circle goes round each stopover, not the destination", function()
+  local buttons = {}
+  for i, name in ipairs({ "A", "B", "C", "D" }) do
+    buttons[name] = { name = name, GetCenter = function()
+      return i * 100, 0
+    end }
+  end
+  local function circled(path, nextLabel)
+    ns.ShowRouteOnMap(path, function(name)
+      return buttons[name]
+    end, nextLabel)
+    local count, radius = {}, {}
+    for _, o in ipairs(created) do
+      local a, b = o.startPoint, o.endPoint
+      -- A circle's lines start and end off their one node; a dash lies along the route (y = 0).
+      if a and o.shown and a[1] == b[1] and (a[3] ~= 0 or b[3] ~= 0) then
+        count[a[1].name] = (count[a[1].name] or 0) + 1
+        radius[a[1].name] = math.floor(math.sqrt(a[2] ^ 2 + a[3] ^ 2) + 0.5)
+      end
+    end
+    local out = {}
+    for _, name in ipairs({ "A", "B", "C", "D" }) do
+      if count[name] then
+        out[#out + 1] = string.format("%s:%d:%d", name, count[name], radius[name])
+      end
+    end
+    return table.concat(out, " ")
+  end
+  eq(circled({ "A", "B", "C", "D" }), "B:48:14 C:48:14", "both stopovers")
+  eq(circled({ "A", "B", "C" }, "Next"), "B:48:18", "the next stop is bigger, and old circles are gone")
+  eq(circled({ "A", "B" }), "", "no stopover")
   ns.ClearRouteOnMap()
 end)
 
