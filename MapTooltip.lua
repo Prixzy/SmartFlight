@@ -1,98 +1,12 @@
--- SmartFlight's part of a destination's tooltip on the flight map: the text, the box drawn
--- around it with the title set into its top edge, and its place beside the drawn route. The box is
--- SmartFlight's own frame on top of GameTooltip, anchored to the tooltip's lines; the game's lines
--- and border are not changed.
--- Loaded before Core.lua, which works out what to say (ns.AddMapTooltip, ns.PlaceMapTooltip,
--- ns.HideMapTooltipBox).
+-- SmartFlight's part of a destination's tooltip on the flight map: the text under a "SmartFlight"
+-- heading, and the tooltip's place beside the drawn route. Only lines are added, like any addon's.
+-- Loaded before Core.lua, which works out what to say (ns.AddMapTooltip, ns.PlaceMapTooltip).
 local _, ns = ...
 
 local WHITE, GREY, GREEN, ORANGE, BLUE = "|cffffffff", "|cffaaaaaa", "|cff33ff66", "|cffffaa00", "|cff66ccff"
 local GOLD = "|cffffd100"
 local EST = GREY .. " (est.)|r"
-local TITLE_INDENT = "   " -- room for the piece of the top edge left of the title
-local INDENT = "  " -- keeps the text off the box's sides
-local BOX_COLOR = { 0.6, 0.51, 0.3 }
-local BOX_OUT = 3 -- how far the box's sides are outside the tooltip's text
-local TOOLTIP_PADDING = 10 -- from the tooltip's edge to its text
-local STUB = 6 -- length of the top edge left of the title
 local COIN_SIZE = 12
-
-local box
-
--------------------------------------------------------------------------------
--- The box
--------------------------------------------------------------------------------
-
-function ns.HideMapTooltipBox()
-  if box then
-    box:Hide()
-  end
-end
-
-local function EnsureBox()
-  if box then
-    return box
-  end
-  box = CreateFrame("Frame", nil, GameTooltip)
-  local function Edge()
-    local t = box:CreateTexture(nil, "ARTWORK")
-    t:SetColorTexture(BOX_COLOR[1], BOX_COLOR[2], BOX_COLOR[3], 1)
-    return t
-  end
-  local left, right, bottom, stub = Edge(), Edge(), Edge(), Edge()
-  left:SetPoint("TOPLEFT")
-  left:SetPoint("BOTTOMLEFT")
-  right:SetPoint("TOPRIGHT")
-  right:SetPoint("BOTTOMRIGHT")
-  bottom:SetPoint("BOTTOMLEFT")
-  bottom:SetPoint("BOTTOMRIGHT")
-  stub:SetPoint("TOPLEFT")
-  stub:SetWidth(STUB)
-  box.top = Edge() -- from the title's end to the right side
-  box.vertical, box.horizontal = { left, right }, { bottom, stub, box.top }
-  -- The tooltip is shared with the rest of the game: never leave the box on someone else's.
-  GameTooltip:HookScript("OnTooltipCleared", ns.HideMapTooltipBox)
-  GameTooltip:HookScript("OnHide", ns.HideMapTooltipBox)
-  return box
-end
-
--- One unit, but never under one screen pixel: at a small UI scale an edge could vanish. Set each
--- time, since the scale can change.
-local function SetThickness()
-  local size = 1
-  if PixelUtil and PixelUtil.GetNearestPixelSize then
-    size = PixelUtil.GetNearestPixelSize(1, box:GetEffectiveScale(), 1)
-  end
-  for _, t in ipairs(box.vertical) do
-    t:SetWidth(size)
-  end
-  for _, t in ipairs(box.horizontal) do
-    t:SetHeight(size)
-  end
-end
-
--- Draws the box from the title's line to the last line. Without the lines' font strings or a
--- readable title width, the text simply shows without a box.
-local function ShowBox(titleLine, lastLine)
-  if not GameTooltip.GetLeftLine then
-    return
-  end
-  local title, last = GameTooltip:GetLeftLine(titleLine), GameTooltip:GetLeftLine(lastLine)
-  local width = title and last and title:GetStringWidth()
-  if not width or (issecretvalue and issecretvalue(width)) then
-    return
-  end
-  EnsureBox()
-  SetThickness()
-  box:ClearAllPoints()
-  box:SetPoint("TOPLEFT", title, "LEFT", -BOX_OUT, 0) -- LEFT: halfway down the title
-  box:SetPoint("BOTTOMLEFT", last, "BOTTOMLEFT", -BOX_OUT, -5)
-  box:SetPoint("RIGHT", GameTooltip, "RIGHT", BOX_OUT - TOOLTIP_PADDING, 0)
-  box.top:ClearAllPoints()
-  box.top:SetPoint("TOPLEFT", box, "TOPLEFT", BOX_OUT + width + 4, 0)
-  box.top:SetPoint("TOPRIGHT")
-  box:Show()
-end
 
 -------------------------------------------------------------------------------
 -- The text
@@ -108,11 +22,11 @@ local function Coins(copper)
 end
 
 local function Line(text)
-  GameTooltip:AddLine(INDENT .. text .. INDENT)
+  GameTooltip:AddLine(text)
 end
 
 local function DoubleLine(left, right)
-  GameTooltip:AddDoubleLine(INDENT .. left, right .. INDENT)
+  GameTooltip:AddDoubleLine(left, right)
 end
 
 -- "99c (15%) cheaper": how a split differs from the direct flight. diff is split minus direct.
@@ -162,12 +76,7 @@ local function AddSplit(split)
   end
 end
 
--- RestedXP Guides adds its flight time right under our lines, where it would touch the box.
-local function OthersAddBelow()
-  return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("RXPGuides")
-end
-
--- Adds SmartFlight's lines and the box. info:
+-- Adds SmartFlight's lines. info:
 --   trip         a line about the split trip under way, or nil
 --   directPrice, directTime   nil when unknown
 --   directTimeEst   the direct time was added up from its flight paths
@@ -176,8 +85,7 @@ end
 --   canTake      Shift-click takes the split
 function ns.AddMapTooltip(info)
   GameTooltip:AddLine(" ")
-  GameTooltip:AddLine(TITLE_INDENT .. GOLD .. "SmartFlight|r")
-  local titleLine = GameTooltip:NumLines()
+  GameTooltip:AddLine(GOLD .. "SmartFlight|r")
   if info.trip then
     Line("|cff00ff00" .. info.trip .. "|r")
   end
@@ -198,10 +106,6 @@ function ns.AddMapTooltip(info)
       GameTooltip:AddLine(" ")
       Line(GREY .. "Shift-click to take this route|r")
     end
-  end
-  ShowBox(titleLine, GameTooltip:NumLines())
-  if OthersAddBelow() then
-    GameTooltip:AddLine(" ") -- after the box, so it stays outside
   end
 end
 
