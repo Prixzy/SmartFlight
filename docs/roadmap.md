@@ -1,7 +1,7 @@
 # SmartFlight roadmap
 
 Decisions, open questions and next work. Update this file when a decision is made or a
-question is answered. Last updated: 2026-12-23 (review of the code and docs; in-game results in `docs/in-game-checks.md`).
+question is answered. Last updated: 2026-12-28 (0.10.0 release; in-game results in `docs/in-game-checks.md`).
 
 ## Goal
 
@@ -118,12 +118,10 @@ The debug tooltip shows which step was used for each leg.
 - **0.9.0 released 2026-12-21** (PR #27, tag `v0.9.0`): #21 (split accuracy), #22 (split on the
   map, Go and Clear, Fly On at stops), #23 (every flight kept, window with tabs). Tested in game
   2026-12-19 and 2026-12-21; still open: #21 checks 2–4 (`docs/in-game-checks.md`, `/probe`).
-- **Merged 2026-12-23, not released yet:** the review fixes (PR #33, `CHANGELOG.md` `[Unreleased]`).
-- **Merged 2026-12-24, not released yet:** savings also shown as percentages (PR #35).
-- **Merged 2026-12-25, not released yet:** the new flight map tooltip (PR #36, two decisions of 2026-12-25).
-- **Merged 2026-12-28, not released yet:** flight times and the green line follow the way a ticket flies
-  (PR #37), the line dashed on top of the game's own (#39, #40), circles round stopovers (#42), and the
-  tooltip without its box and with the logo (#43, #44). Still open: checks L1 and L2, and L3's `/sf debug` text.
+- **0.10.0 released 2026-12-28** (tag `v0.10.0`): the review fixes (#33), savings also as percentages
+  (#35), the new flight map tooltip (#36, #43, #44), and flight times and a dashed green line that follow
+  the way a ticket flies, with circles round stopovers (#37, #39, #40, #42). Still open: checks L1 and L2,
+  and L3's `/sf debug` text.
 - **On hold:** PR #30 (open question 6).
 - **Next:** the open #21 checks, then open question 4 (how discounts combine, and how the game
   rounds), in game.
@@ -147,5 +145,7 @@ Decisions when Anton asks for it to be built.
 Machine setup (VS Code, `deploy.conf`, the API download, the plugin) is in the kit's `PLAN.md`
 checklist, not repeated here.
 
+- [ ] 0.10.0: check the new CurseForge file (release-workflow step 8); it is also the first tag since the
+      GitHub account became Prixzy, so it tests the webhook.
 - [ ] 0.9.0 (tagged 2026-12-21): check the CurseForge ZIP contents. The file type (release), game
       version, changelog and GitHub release were checked on 2026-12-23.

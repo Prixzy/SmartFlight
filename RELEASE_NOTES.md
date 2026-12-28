@@ -1,24 +1,26 @@
-# SmartFlight 0.9.0
+# SmartFlight 0.10.0
 
 Full history: CHANGELOG.md
 
 ### Added
 
-- The flight map panel shows the split ticket on the table: the last split you hovered, with its stops, saving and extra time. Hovering one of its stops (to click the first one) keeps it; hovering a destination with no split clears it. A **Clear** button in the panel clears it by hand. **Shift-click** a destination with a split to take the split, as with the **Go** button.
-- The split is drawn on the flight map: a green line along the route, numbered rings on the stops and a gold ring on the destination. During a split trip, the rest of the trip is drawn, with your next stop marked **Next**.
-- **Go to …** button in the panel: buys the first ticket of the split, or the next ticket of the trip under way. It waits a moment for the ticket's price to load, so your flight log and savings use the real price.
-- SmartFlight now keeps **every flight** you take, not only the last 20, in a compact log (about 36 bytes a flight). The 20 recent flights and trips from before are moved into it; older flights weren't kept, but your all-time totals are unchanged. A split-ticket trip now keeps its flights too.
-- New look for the SmartFlight window, matching the game's Achievements window, with three tabs:
-  - **History**: every flight by month (click a month to open or close it), filters (**All**, **Split tickets**, **Direct**), a character button and a search box for flight master or character names. Click a split-ticket trip to see its flights. Hover a row for the details.
-  - **Overview**: all-time totals, this month and last month, your most flown routes and most visited flight masters, and flights per character.
-  - **Settings**: each setting with a line on what it does.
-- **Fly On at stops** (on by default, in the window's settings): when you talk to the flight master at a stop of a split trip you started with the **Go** button, SmartFlight buys the next ticket for you. To talk to the flight master without flying on, hold Shift while you talk. A trip started by clicking the stop on the map never flies on by itself. The **Go** button's tooltip says so, and at the stop the flight master's tooltip warns that talking to them flies you on (for flight masters you've opened the map at before with SmartFlight).
-- **Draw routes on the flight map** setting (on by default): switch it off to keep the flight map free of SmartFlight's lines and rings. The tooltips and the panel next to the map still show the split.
-- Every setting is now also in the panel next to the flight map (Fly On at stops, Draw routes on the map, Minimap button, Debug info), in step with the window's Settings tab. Hover a setting there to see what it does.
+- Money and time saved also show as percentages of what flying direct would have cost or taken: in the flight map tooltip and panel, on split-ticket trips in **History**, and on the all-time totals. A trip logged before 0.9.0, or with an unknown price or time, shows only the amounts; a total that can't compare every trip says how many its percentage covers, or shows no percentage where there is no room to say it.
+
+### Changed
+
+- Stopovers are easier to spot on the flight map: each has a circle round it in place of the soft glow, with a larger number. The line stops short of each flight master, so their icons stay visible.
+- The flight map tooltip is easier to read. Everything SmartFlight adds is under its own heading with the logo, the direct price no longer shows twice, prices use coin icons, and a split says in plain words how it compares ("3m 16s (54%) longer").
+- The flight map tooltip moves to another side of the flight master when it would cover the route drawn on the map.
+- The green line on the flight map follows the way each ticket flies, also through flight masters where you don't land. It used to go straight from stop to stop. Only your stops are marked. It is dashed, so you can tell it from the game's own route line underneath.
+- Times of an hour or more show as hours and minutes ("20h 34m" instead of "1234m 5s"), such as your total time in the air.
 
 ### Fixed
 
-- Hovering two destinations whose splits start at the same stop no longer tracks the wrong trip: the panel shows which split is on the table.
-- No more split-ticket suggestions that "save" a copper or two: those came from rounding each ticket's price (most often with Frequent Flier and a reputation discount). A split now has to save at least 1c per ticket.
-- At a flight master both factions use (Booty Bay, Gadgetzan, Everlook, Cenarion Hold and others) that you haven't visited, SmartFlight no longer assumes your faction-city discount: it uses discounts seen at other such flight masters, or full price. Savings through these stops were sometimes overstated.
-- Prices of multi-stop tickets are no longer shared between your characters. The game's route, and so the price, depends on which flight masters a character knows, so a price an alt saw could be wrong. Single flight paths are still shared. Each character collects its own multi-stop prices again as it opens flight maps.
+- Some flight times were too short, so SmartFlight could call a split faster when it was slower. A built-in time could be from someone who had discovered more flight masters and flew a shorter way, such as Thelsamar to Lakeshire without going through Ironforge and Stormwind. A time that doesn't fit the way your ticket flies is now added up from the flight paths on that way, and marked "(est.)".
+- Taking a new split with Shift-click at a stop of another split trip kept the old trip, so Fly On at stops could fly you on toward the old destination. The split you pick now replaces the old trip.
+- A split taken before the direct ticket's price had loaded wasn't tracked as a trip, so Fly On at stops didn't work for it.
+- Splits no longer stop at flight masters your character hasn't discovered yet. SmartFlight counted every flight master listed on the map as known. This corrects itself the next time you open a flight map.
+- Flights that are free, such as Rut'theran Village to Auberdine, show 0c instead of "unknown price", and Fly On at stops works for them.
+- When you log out on the way to a stopover and land while away, Fly On at stops no longer buys the next ticket days later: you have 5 minutes after logging in, as after any landing.
+- After logging out on the last flight of a split trip and landing while away, the window said "On the way to" the place you had already reached.
+- **Not continuing**, or switching off Fly On at stops, now also stops a next ticket that is still waiting for its price. So do **Clear**, closing the flight map and clicking another destination: before, SmartFlight could still buy the old ticket up to 2 seconds later.
