@@ -89,6 +89,12 @@ local methods = {
   SetHeight = function(self, h)
     self.height = h
   end,
+  SetStartPoint = function(self, _, to, x, y)
+    self.startPoint = { to, x, y }
+  end,
+  SetEndPoint = function(self, _, to, x, y)
+    self.endPoint = { to, x, y }
+  end,
   GetEffectiveScale = function()
     return 0.64
   end,
@@ -1661,6 +1667,44 @@ test("the green line follows the way each ticket flies", function()
   GetNumRoutes, TaxiGetNodeSlot = nil, nil
   ns.ShowRouteOnMap = show
   fire("TAXIMAP_CLOSED")
+end)
+
+test("the green line runs beside the game's line, to the right as flown", function()
+  local places = { A = { 0, 0 }, B = { 100, 0 }, C = { 100, 100 }, D = { 0, 5 } }
+  local buttons = {}
+  for name, place in pairs(places) do
+    buttons[name] = { name = name, GetCenter = function()
+      return place[1], place[2]
+    end }
+  end
+  local function buttonOf(name)
+    return buttons[name]
+  end
+  TaxiFrame = TaxiFrame or newObj()
+  -- The lines shown now, as "A(x,y)>B(x,y)": where each end sits from its node.
+  local function drawn(path, routeOf)
+    ns.ShowRouteOnMap(path, buttonOf, nil, routeOf)
+    local out = {}
+    for _, o in ipairs(created) do
+      if o.startPoint and o.shown then
+        local a, b = o.startPoint, o.endPoint
+        out[#out + 1] = string.format("%s(%.1f,%.1f)>%s(%.1f,%.1f)", a[1].name or "?", a[2], a[3],
+          b[1].name or "?", b[2], b[3])
+      end
+    end
+    return (table.concat(out, " "):gsub("%-0%.0", "0.0"))
+  end
+  eq(drawn({ "A", "B" }), "A(0.0,-6.0)>B(0.0,-6.0)", "eastwards: below the straight line")
+  eq(drawn({ "B", "A" }), "B(0.0,6.0)>A(0.0,6.0)", "the way back: above it")
+  eq(drawn({ "A", "C" }, function()
+    return { "A", "B", "C" }
+  end), "A(0.0,-6.0)>B(6.0,-6.0) B(6.0,-6.0)>C(6.0,0.0)", "the two lines meet at a corner")
+  eq(drawn({ "A", "B", "C" }), "A(0.0,-6.0)>B(6.0,-6.0) B(6.0,-6.0)>C(6.0,0.0)", "also at a stop")
+  eq(drawn({ "A", "B", "A" }), "A(0.0,-6.0)>B(0.0,-6.0) B(0.0,6.0)>A(0.0,6.0)", "out and back: two lines")
+  eq(drawn({ "A", "B", "D" }), "A(0.0,-6.0)>B(0.0,-6.0) B(0.3,6.0)>D(0.3,6.0)", "too sharp to join")
+  buttons.C.GetCenter = function() end
+  eq(drawn({ "B", "C" }), "B(0.0,0.0)>C(0.0,0.0)", "no place known: straight")
+  ns.ClearRouteOnMap()
 end)
 
 print(string.format("%d passed, %d failed", passed, failed))
