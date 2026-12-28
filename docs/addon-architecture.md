@@ -287,8 +287,7 @@ that the real client behaves like the stubs.
 `Constants.LegacyConsts`, `DoesTemplateExist`, `IsShiftKeyDown`, `UnitName`, `date`, `strtrim`, `GameTooltip`, `TaxiFrame`,
 `UIParent`, `DEFAULT_CHAT_FRAME`, `SlashCmdList`, `UISpecialFrames`, `LibStub`,
 `UnitGUID`, `issecretvalue`, `C_Texture.GetAtlasInfo`, `C_CurrencyInfo.GetCoinTextureString`,
-`GameTooltip:AddDoubleLine`, `NumLines`, `GetLeftLine`
-and `SetAnchorType`, `GetScaledRect`;
+`GameTooltip:AddDoubleLine`, `GameTooltip:SetAnchorType`, `GetScaledRect`, `CreateLine`;
 templates `UIPanelButtonTemplate`, `UICheckButtonTemplate`, `BackdropTemplate`, `SearchBoxTemplate`,
 `UIPanelCloseButton`; events `ADDON_LOADED`, `TAXIMAP_OPENED`, `TAXIMAP_CLOSED`, `UPDATE_MOUSEOVER_UNIT`,
 `MODIFIER_STATE_CHANGED`, `PLAYER_CONTROL_GAINED`,

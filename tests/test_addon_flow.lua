@@ -1528,7 +1528,7 @@ test("no faster split from a time flown another way", function()
 end)
 
 test("a direct time added up from its flight paths doesn't make a split faster", function()
-  -- 900 s doesn't fit the game's route. With the ticket from Ironforge: 109 + 15 + 167 s.
+  -- 900 s doesn't fit the game's route. With a new ticket in Stormwind: 240 + 15 + 30 s.
   local times = ns.DefaultTimes.Alliance.Thelsamar
   local saved = times.Darkshire
   times.Darkshire = { time = 900 }
@@ -1536,7 +1536,7 @@ test("a direct time added up from its flight paths doesn't make a split faster",
   thelsamar()
   SmartFlightDB.settings.optimizeFor = "fastest"
   SmartFlightDB.routes.Alliance = { Stormwind = { Darkshire = { time = 30 } },
-    Ironforge = { Darkshire = { time = 167 } } }
+    Thelsamar = { Stormwind = { time = 240 } } }
   hover(5)
   eq(tooltipHas("Direct flight || 4m 52s (est.)"), true, "109 + 210 + 30 - 44 - 13 s")
   eq(tooltipHas("Faster with"), false, "no split")
@@ -1750,6 +1750,19 @@ test("a circle goes round each stopover, not the destination", function()
   eq(circled({ "A", "B", "C", "D" }), "B:48:14 C:48:14", "both stopovers")
   eq(circled({ "A", "B", "C" }, "Next"), "B:48:18", "the next stop is bigger, and old circles are gone")
   eq(circled({ "A", "B" }), "", "no stopover")
+  -- Only the destination glows.
+  ns.ShowRouteOnMap({ "A", "B", "C", "D" }, function(name)
+    return buttons[name]
+  end)
+  local glows = {}
+  for _, o in ipairs(created) do
+    for name, b in pairs(buttons) do
+      if o.shown and o.points and o.points.CENTER == b then
+        glows[#glows + 1] = name
+      end
+    end
+  end
+  eq(table.concat(glows, " "), "D", "only the destination glows")
   ns.ClearRouteOnMap()
 end)
 

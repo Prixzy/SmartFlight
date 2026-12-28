@@ -121,6 +121,9 @@ The debug tooltip shows which step was used for each leg.
 - **Merged 2026-12-23, not released yet:** the review fixes (PR #33, `CHANGELOG.md` `[Unreleased]`).
 - **Merged 2026-12-24, not released yet:** savings also shown as percentages (PR #35).
 - **Merged 2026-12-25, not released yet:** the new flight map tooltip (PR #36, two decisions of 2026-12-25).
+- **Merged 2026-12-28, not released yet:** flight times and the green line follow the way a ticket flies
+  (PR #37), the line dashed on top of the game's own (#39, #40), circles round stopovers (#42), and the
+  tooltip without its box and with the logo (#43, #44). Still open: checks L1 and L2, and L3's `/sf debug` text.
 - **On hold:** PR #30 (open question 6).
 - **Next:** the open #21 checks, then open question 4 (how discounts combine, and how the game
   rounds), in game.
