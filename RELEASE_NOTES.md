@@ -1,6 +1,6 @@
 # SmartFlight 1.0.0
 
-Full history: [CHANGELOG.md](https://github.com/Prixzy/SmartFlight/blob/main/CHANGELOG.md)
+Full history: [CHANGELOG.md](https://github.com/Prixzy/SmartFlight/blob/main/CHANGELOG.md) · [Report a bug](https://github.com/Prixzy/SmartFlight/issues)
 
 ### Added
 
