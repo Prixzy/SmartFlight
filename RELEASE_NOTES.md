@@ -1,4 +1,4 @@
-# SmartFlight 0.10.0
+# SmartFlight 1.0.0
 
 Full history: CHANGELOG.md
 

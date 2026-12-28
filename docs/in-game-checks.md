@@ -42,7 +42,7 @@ are copied here so they survive the merge.
 | The emblem (cut out, no dark square) at full strength at the bottom of the window's left parchment, under the Trip box | It looks part of the window and doesn't overlap the Trip box | OK (2026-12-21) |
 | Hover each setting in the flight map side panel (and Cheapest/Fastest) | Its description shows as a tooltip, the same text as in the window's Settings tab; hovering or clicking the label works like the box | OK (2026-12-21) |
 
-## Review fixes (2026-12-23, released in 0.10.0)
+## Review fixes (2026-12-23, released in 1.0.0)
 
 Nothing here needs a separate manual test: the automated tests cover the fixes, including those of the second review. What the client
 returns can be read from play that is recorded anyway.
@@ -52,13 +52,13 @@ returns can be read from play that is recorded anyway.
 | R1 | Undiscovered flight masters are listed as `NONE`. Seen so far: 18 nodes on the Menethil Harbor map (2026-12-19) for a character that could fly to 7 places, and Blizzard's `TaxiFrame.lua` hides `NONE` nodes. With a map open, `/dump TaxiNodeName(1), TaxiNodeGetType(1)` shows one node. Splits only stop at `REACHABLE` nodes, so the fix does not depend on this | open, optional |
 | R2 | Rut'theran Village: hovering Auberdine shows "Direct: 0c" | open, only when a character is there |
 
-## Percentages of money and time saved (released in 0.10.0)
+## Percentages of money and time saved (released in 1.0.0)
 
 | # | Check | Result |
 |---|---|---|
 | P1 | Hover a split: the panel shows a percentage after the saving and after the time difference, and the panel's text and **Saved** line don't overlap a button or setting. The tooltip's percentages are in T1 | OK (2026-12-25, Anton's screenshot of Menethil Harbor → Darkshire) |
 
-## The flight map tooltip (released in 0.10.0)
+## The flight map tooltip (released in 1.0.0)
 
 The box was removed on 2026-12-28 (L6); T1-T3 are what was seen with it.
 
@@ -68,7 +68,7 @@ The box was removed on 2026-12-28 (L6); T1-T3 are what was seen with it.
 | T2 | Then hover a destination without a split (the box fits the one line), and something outside the map, such as a bag item (no box) (`/probe` sftip-2) | OK (2026-12-25, owner, `/probe`) |
 | T3 | Menethil Harbor map, hover Darkshire (and other splits): the tooltip doesn't cover the drawn route where another side of the flight master is free, and it stays put while the mouse moves on the node. Right after a split whose tooltip moved, a bag item's tooltip is in its usual place, with no box (`/probe` sftip-3) | OK (2026-12-25, owner: route visible at Menethil Harbor → Darkshire by screenshot, jumping and the bag item by `/probe`) |
 
-## The way a ticket flies: line and times (released in 0.10.0)
+## The way a ticket flies: line and times (released in 1.0.0)
 
 | # | Check | Result |
 |---|---|---|
