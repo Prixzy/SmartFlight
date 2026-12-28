@@ -120,8 +120,8 @@ The debug tooltip shows which step was used for each leg.
   2026-12-19 and 2026-12-21; still open: #21 checks 2–4 (`docs/in-game-checks.md`, `/probe`).
 - **0.10.0 released 2026-12-28** (tag `v0.10.0`): the review fixes (#33), savings also as percentages
   (#35), the new flight map tooltip (#36, #43, #44), and flight times and a dashed green line that follow
-  the way a ticket flies, with circles round stopovers (#37, #39, #40, #42). Still open: checks L1 and L2,
-  and L3's `/sf debug` text.
+  the way a ticket flies, with circles round stopovers (#37, #39, #40, #42). Checks L1-L3 passed
+  (2026-12-28); still unknown: whether `/sf debug` says "(game)" or "(guess)" for a ticket's way.
 - **On hold:** PR #30 (open question 6).
 - **Next:** the open #21 checks, then open question 4 (how discounts combine, and how the game
   rounds), in game.
