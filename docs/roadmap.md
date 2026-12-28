@@ -145,7 +145,5 @@ Decisions when Anton asks for it to be built.
 Machine setup (VS Code, `deploy.conf`, the API download, the plugin) is in the kit's `PLAN.md`
 checklist, not repeated here.
 
-- [ ] 1.0.0: check the new CurseForge file (release-workflow step 8); it is also the first tag since the
-      GitHub account became Prixzy, so it tests the webhook.
-- [ ] 0.9.0 (tagged 2026-12-21): check the CurseForge ZIP contents. The file type (release), game
-      version, changelog and GitHub release were checked on 2026-12-23.
+- [x] 1.0.0 (tagged 2026-12-28): the CurseForge file (release, 1.60.1, ZIP contents) and the GitHub
+      release with its notes were checked the same day; the webhook works after the account rename.
