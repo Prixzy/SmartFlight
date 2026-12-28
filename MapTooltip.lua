@@ -162,6 +162,11 @@ local function AddSplit(split)
   end
 end
 
+-- RestedXP Guides adds its flight time right under our lines, where it would touch the box.
+local function OthersAddBelow()
+  return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("RXPGuides")
+end
+
 -- Adds SmartFlight's lines and the box. info:
 --   trip         a line about the split trip under way, or nil
 --   directPrice, directTime   nil when unknown
@@ -195,6 +200,9 @@ function ns.AddMapTooltip(info)
     end
   end
   ShowBox(titleLine, GameTooltip:NumLines())
+  if OthersAddBelow() then
+    GameTooltip:AddLine(" ") -- after the box, so it stays outside
+  end
 end
 
 -------------------------------------------------------------------------------

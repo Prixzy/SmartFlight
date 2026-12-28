@@ -1163,6 +1163,14 @@ test("the flight map tooltip: SmartFlight's text and the box around it", functio
   eq(box.shown, false, "gone when the game reuses the tooltip")
   hover(2)
   eq(box.shown, true, "back on the next hover")
+  C_AddOns = { IsAddOnLoaded = function(name)
+    return name == "RXPGuides"
+  end }
+  hover(2)
+  C_AddOns = nil
+  eq(#tooltip, 11, "with RestedXP, a free line under ours")
+  eq(tooltip[11], " ", "empty")
+  eq(box.points.BOTTOMLEFT.line, 10, "outside the box")
   hover(1)
   eq(box.shown, false, "not on a place you can't fly to")
   hover(2)

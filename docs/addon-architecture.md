@@ -201,7 +201,7 @@ that the real client behaves like the stubs.
   "SmartFlight" title: the direct flight's time (its price only when it is unknown, 0 or missing
   from the game's own line above), and for a split the stops, price and time, each with its difference to the
   right; what the mode is about comes first. `(est.)` marks prices that rely on a guessed discount, and times added up from flight paths.
-  A thin box is drawn around them, anchored to the tooltip's lines (`GetLeftLine`), and hidden when the tooltip is
+  With RestedXP Guides loaded, an empty line follows the box, since that addon writes its flight time right below. A thin box is drawn around them, anchored to the tooltip's lines (`GetLeftLine`), and hidden when the tooltip is
   cleared or hidden (`HookScript` on `OnTooltipCleared` and `OnHide`), since the whole game shares
   it. If the title's width can't be read, the text shows without the box. Debug lines come after the box.
   **Place** (`PlaceMapTooltip`, after `GameTooltip:Show()`): when a route is drawn, the tooltip goes
