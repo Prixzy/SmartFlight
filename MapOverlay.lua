@@ -8,8 +8,10 @@ local _, ns = ...
 local RING_TEXTURE = "Interface\\TaxiFrame\\UI-Taxi-Icon-Highlight" -- used by the classic TaxiFrame
 local STOP_COLOR = { 0.2, 1, 0.4 }
 local GOAL_COLOR = { 1, 0.82, 0 }
--- The game draws its own route line from node to node, so ours runs this far beside it.
-local LINE_OFFSET = 6
+-- The game draws its own route line from node to node. Ours is dashed, so theirs shows in the gaps.
+-- offset: how far to the right of theirs ours runs (6 puts it beside it). dash = 0: a solid line.
+local STYLE = { offset = 0, dash = 8, gap = 6 }
+ns.MAP_LINE_STYLE = STYLE
 -- A corner sharper than this (cosine of the turn: 120 degrees) isn't joined, or the corner point
 -- would stick far out.
 local SHARPEST_JOIN = -0.5
@@ -93,10 +95,10 @@ local function RightOf(from, to)
   if length == 0 then
     return nil
   end
-  return { dy / length, -dx / length }
+  return { dy / length, -dx / length, dx, dy } -- and the way itself
 end
 
--- How far from the node two segments meet so that both stay LINE_OFFSET to the right, or nil if
+-- How far from the node two segments meet so that both stay STYLE.offset to the right, or nil if
 -- they can't be joined there.
 local function Corner(a, b)
   if not (a and b) then
@@ -106,27 +108,57 @@ local function Corner(a, b)
   if cos < SHARPEST_JOIN then
     return nil
   end
-  local scale = LINE_OFFSET / (1 + cos)
+  local scale = STYLE.offset / (1 + cos)
   return { (a[1] + b[1]) * scale, (a[2] + b[2]) * scale }
 end
 
--- Draws the segments, each beside the straight way between its two nodes: to the right as flown,
--- so the way there and the way back don't cover each other.
+-- Draws one segment in dashes, with a dash at both ends. from, to: where the ends sit from the
+-- segment's two nodes. way: from the first node to the second. used: lines taken so far. Returns the
+-- new count, or nil if the segment is too short for two dashes.
+local function DrawDashes(node, from, to, way, used)
+  local dx, dy = way[3] + to[1] - from[1], way[4] + to[2] - from[2]
+  local length = math.sqrt(dx * dx + dy * dy)
+  local count = math.floor((length + STYLE.gap) / (STYLE.dash + STYLE.gap) + 0.5)
+  if count < 2 then
+    return nil
+  end
+  local step = (length - STYLE.dash) / (count - 1)
+  local ux, uy = dx / length, dy / length
+  for k = 0, count - 1 do
+    local a, b = k * step, k * step + STYLE.dash
+    used = used + 1
+    local l = Line(used)
+    l:SetStartPoint("CENTER", node, from[1] + ux * a, from[2] + uy * a)
+    l:SetEndPoint("CENTER", node, from[1] + ux * b, from[2] + uy * b)
+    l:Show()
+  end
+  return used
+end
+
+-- Draws the segments: each STYLE.offset to the right of the straight way between its two nodes, as
+-- flown, so with an offset the way there and the way back don't cover each other.
 local function DrawSegments()
   local right = {}
   for i, segment in ipairs(segments) do
     right[i] = RightOf(segment[1], segment[2])
   end
+  local used = 0
   for i, segment in ipairs(segments) do
     local n = right[i]
-    local own = n and { n[1] * LINE_OFFSET, n[2] * LINE_OFFSET } or { 0, 0 }
+    local own = n and { n[1] * STYLE.offset, n[2] * STYLE.offset } or { 0, 0 }
     local before, after = segments[i - 1], segments[i + 1]
     local from = before and before[2] == segment[1] and Corner(right[i - 1], n) or own
     local to = after and after[1] == segment[2] and Corner(n, right[i + 1]) or own
-    local l = Line(i)
-    l:SetStartPoint("CENTER", segment[1], from[1], from[2])
-    l:SetEndPoint("CENTER", segment[2], to[1], to[2])
-    l:Show()
+    local dashed = n and STYLE.dash > 0 and DrawDashes(segment[1], from, to, n, used)
+    if dashed then
+      used = dashed
+    else
+      used = used + 1
+      local l = Line(used)
+      l:SetStartPoint("CENTER", segment[1], from[1], from[2])
+      l:SetEndPoint("CENTER", segment[2], to[1], to[2])
+      l:Show()
+    end
   end
 end
 
