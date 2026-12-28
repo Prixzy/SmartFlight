@@ -333,8 +333,8 @@ Sensitive areas first; check these before changing related code.
    authors knew; characters who know fewer may get longer game routes. `ns.TicketTime` catches the ones that
    don't fit; a difference of up to 20 s can still pass (40 s for a measured time). For tickets after the first, the
    route is a guess. `GetNumRoutes` and `TaxiGetNodeSlot` exist on Forever (reference), but only
-   Blizzard's `Blizzard_FlightMap` uses `TaxiGetNodeSlot`; their answers with `TaxiFrame` are still unknown (check L1 passed
-   2026-12-28, without the debug text).
+   Blizzard's `Blizzard_FlightMap` uses `TaxiGetNodeSlot`. With `TaxiFrame` they answer for tickets from the open map's
+   flight master (seen in game 2026-12-28, check L3).
 10. **Map overlay:** confirmed in game (2026-12-19, build 71542): the node buttons are
     `TaxiButton<index>`, an addon button may call `TakeTaxiNode` (also right at `TAXIMAP_OPENED`
     for "Fly On at stops"), and Shift held while talking to the flight master is still seen.

@@ -121,7 +121,7 @@ The debug tooltip shows which step was used for each leg.
 - **0.10.0 released 2026-12-28** (tag `v0.10.0`): the review fixes (#33), savings also as percentages
   (#35), the new flight map tooltip (#36, #43, #44), and flight times and a dashed green line that follow
   the way a ticket flies, with circles round stopovers (#37, #39, #40, #42). Checks L1-L3 passed
-  (2026-12-28); still unknown: whether `/sf debug` says "(game)" or "(guess)" for a ticket's way.
+  (2026-12-28): the game tells the way of a ticket from the open map's flight master; later tickets are guessed.
 - **On hold:** PR #30 (open question 6).
 - **Next:** the open #21 checks, then open question 4 (how discounts combine, and how the game
   rounds), in game.
