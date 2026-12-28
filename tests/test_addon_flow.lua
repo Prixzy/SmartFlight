@@ -148,12 +148,6 @@ end
 GameTooltip.NumLines = function()
   return #tooltip
 end
-local titleWidth = 90
-GameTooltip.GetLeftLine = function(_, i)
-  return tooltip[i] and { line = i, GetStringWidth = function()
-    return titleWidth
-  end }
-end
 local chat = {}
 DEFAULT_CHAT_FRAME = {
   AddMessage = function(_, m)
@@ -1137,57 +1131,18 @@ test("a split picked at a stop of another trip replaces that trip", function()
   fire("TAXIMAP_CLOSED")
 end)
 
-test("the flight map tooltip: SmartFlight's text and the box around it", function()
+test("the flight map tooltip: SmartFlight's text, with no frame of its own", function()
   madeUp()
   hover(2)
   local text = table.concat(tooltip, "\n"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-  eq(text, table.concat({ " ", "   SmartFlight", "  Direct flight || 3m 20s  ", " ", "  Cheaper with a stop  ",
-    "  Buy a new ticket at Beta  ", "  3s 0c (est.) || 7s 0c (70%) cheaper  ", "  4m 25s || 1m 5s (33%) longer  ", " ",
-    "  Shift-click to take this route  " }, "\n"), "cheapest")
-  local box
+  eq(text, table.concat({ " ", "SmartFlight", "Direct flight || 3m 20s", " ", "Cheaper with a stop",
+    "Buy a new ticket at Beta", "3s 0c (est.) || 7s 0c (70%) cheaper", "4m 25s || 1m 5s (33%) longer", " ",
+    "Shift-click to take this route" }, "\n"), "cheapest")
   for _, f in ipairs(frames) do
-    box = f.parent == GameTooltip and f.top and f or box
+    eq(f.parent == GameTooltip, false, "nothing of SmartFlight's sits on the game's tooltip")
   end
-  eq(box.shown, true, "box around it")
-  eq(box.points.TOPLEFT.line, 2, "from the title")
-  eq(box.points.BOTTOMLEFT.line, 10, "to the last line")
-  eq(box.horizontal[1].height, 1, "a unit thick without PixelUtil")
-  PixelUtil = { GetNearestPixelSize = function(size, scale, minPixels)
-    return size * minPixels * 1.5 + (scale - scale)
-  end }
-  hover(2)
-  PixelUtil = nil
-  eq(box.horizontal[3].height, 1.5, "at least a pixel thick")
-  eq(box.vertical[2].width, 1.5, "the sides too")
-  GameTooltip.hooked.OnTooltipCleared()
-  eq(box.shown, false, "gone when the game reuses the tooltip")
-  hover(2)
-  eq(box.shown, true, "back on the next hover")
-  C_AddOns = { IsAddOnLoaded = function(name)
-    return name == "RXPGuides"
-  end }
-  hover(2)
-  C_AddOns = nil
-  eq(#tooltip, 11, "with RestedXP, a free line under ours")
-  eq(tooltip[11], " ", "empty")
-  eq(box.points.BOTTOMLEFT.line, 10, "outside the box")
-  hover(1)
-  eq(box.shown, false, "not on a place you can't fly to")
-  hover(2)
-  GameTooltip.hooked.OnHide()
-  eq(box.shown, false, "gone with the tooltip")
-
   hover(3)
   eq(#tooltip, 3, "no split: only the direct flight's time")
-  eq(box.shown, true, "box there too")
-
-  issecretvalue = function(v)
-    return v == titleWidth
-  end
-  hover(2)
-  issecretvalue = nil
-  eq(box.shown, false, "no box when the title's width can't be read")
-  eq(tooltipHas("Cheaper with a stop"), true, "the text still shows")
 
   local cost = TaxiNodeCost
   TaxiNodeCost = function() -- known on the last hover, now 0 again
@@ -1554,10 +1509,10 @@ test("no faster split from a time flown another way", function()
     thelsamar()
     SmartFlightDB.settings.optimizeFor = "fastest"
     hover(5)
-    eq(tooltipHas("Direct flight || 6m 20s  "), true, source .. ": direct")
+    eq(tooltipHas("Direct flight || 6m 20s"), true, source .. ": direct")
     eq(tooltipHas("Faster with"), false, source .. ": no split via Lakeshire")
     hover(4)
-    eq(tooltipHas("Direct flight || 6m 15s (est.)  "), true, source .. ": 109 + 210 + 113 - 44 - 13 s, not 4m 27s")
+    eq(tooltipHas("Direct flight || 6m 15s (est.)"), true, source .. ": 109 + 210 + 113 - 44 - 13 s, not 4m 27s")
     take(4)
     onTaxi = true
     runTimers()
@@ -1581,7 +1536,7 @@ test("a direct time added up from its flight paths doesn't make a split faster",
   SmartFlightDB.routes.Alliance = { Stormwind = { Darkshire = { time = 30 } },
     Ironforge = { Darkshire = { time = 167 } } }
   hover(5)
-  eq(tooltipHas("Direct flight || 4m 52s (est.)  "), true, "109 + 210 + 30 - 44 - 13 s")
+  eq(tooltipHas("Direct flight || 4m 52s (est.)"), true, "109 + 210 + 30 - 44 - 13 s")
   eq(tooltipHas("Faster with"), false, "no split")
   times.Darkshire = saved
   SmartFlightDB.routes.Alliance = {}
@@ -1598,7 +1553,7 @@ test("a time another character measured on another way isn't used", function()
   eq(tooltipHas("Faster with"), false, "267 s, measured with Farholde Keep discovered")
   SmartFlightDB.routes.Alliance.Thelsamar.Lakeshire.time = 340
   hover(4)
-  eq(tooltipHas("Direct flight || 5m 40s  "), true, "a measured time that can be this route's is used")
+  eq(tooltipHas("Direct flight || 5m 40s"), true, "a measured time that can be this route's is used")
   SmartFlightDB.routes.Alliance = {}
   SmartFlightDB.settings.optimizeFor = "cheapest"
   GetNumRoutes, TaxiGetNodeSlot = nil, nil

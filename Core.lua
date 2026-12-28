@@ -744,7 +744,6 @@ local function OnTaxiNodeEnter(button)
   if not button or not button.GetID or not currentOrigin or not SmartFlightDB then
     return
   end
-  ns.HideMapTooltipBox()
   local index = button:GetID()
   nodeButtons[index] = button
   splitNode = nil

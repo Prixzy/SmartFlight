@@ -34,7 +34,7 @@ for in-game tests. Without them only `Broker.lua` does nothing.
 | `Router.lua` | Route search (Dijkstra), and the time of a ticket that flies through other flight masters. Pure: everything comes in as functions | `FindRoute`, `SplitSaving`, `TicketTime` |
 | `UI.lua` | Formatting and frame helpers; picks templates only if `DoesTemplateExist` says the client has them | `FormatMoney`, `FormatTime`, `Percent`, `Template`, `CreateBackdropFrame`, `CreateButton`, `CreateCheck` |
 | `MapOverlay.lua` | Draws a split route on the flight map (a line along the way each ticket flies, numbered circles round stopovers, gold glow on the destination) on SmartFlight's own frame over `TaxiFrame` | `ShowRouteOnMap`, `ClearRouteOnMap`, `RouteSegments` |
-| `MapTooltip.lua` | SmartFlight's part of a destination's flight map tooltip: the lines, and the box around them with the title in its top edge (own frame, child of `GameTooltip`) | `AddMapTooltip`, `PlaceMapTooltip`, `HideMapTooltipBox` |
+| `MapTooltip.lua` | SmartFlight's part of a destination's flight map tooltip: the lines under a "SmartFlight" heading, and the tooltip's place | `AddMapTooltip`, `PlaceMapTooltip` |
 | `Core.lua` | Events, hooks, map scan, what the tooltip says, the split on the table (offer), flight map side panel with Go button, flight timing, `/sf` | `RefreshUI`, `BuyWhenPriced`, `StopWaitingPurchase` |
 | `Window.lua` | The SmartFlight window in the Achievements/Statistics look (as Countless): tabs Overview / History / Settings on the left with the flight or trip under way below them; the History and Overview lists draw a fixed set of reused rows | `ToggleWindow`, `GetWindow`, `RefreshWindow`, `TripStatus`, `TotalsText`, `RowText`, `OverviewRows` |
 | `Broker.lua` | LibDataBroker object (Titan Panel and other display addons) and LibDBIcon minimap button | `InitBroker`, `RefreshBroker`, `HasMinimapButton`, `SetMinimapButtonShown` |
@@ -201,9 +201,8 @@ that the real client behaves like the stubs.
   "SmartFlight" title: the direct flight's time (its price only when it is unknown, 0 or missing
   from the game's own line above), and for a split the stops, price and time, each with its difference to the
   right; what the mode is about comes first. `(est.)` marks prices that rely on a guessed discount, and times added up from flight paths.
-  With RestedXP Guides loaded, an empty line follows the box, since that addon writes its flight time right below. A thin box is drawn around them, anchored to the tooltip's lines (`GetLeftLine`), and hidden when the tooltip is
-  cleared or hidden (`HookScript` on `OnTooltipCleared` and `OnHide`), since the whole game shares
-  it. If the title's width can't be read, the text shows without the box. Debug lines come after the box.
+  There is no frame around them (there was a box until 2026-12-28: another addon's line right below
+  touched it). Debug lines come after.
   **Place** (`PlaceMapTooltip`, after `GameTooltip:Show()`): when a route is drawn, the tooltip goes
   to the corner of the node where it covers the least of it (the game's own place, up and to the
   right, wins a tie), counting that the game pushes tooltips back onto the screen. It uses

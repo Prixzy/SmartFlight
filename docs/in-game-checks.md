@@ -60,6 +60,8 @@ returns can be read from play that is recorded anyway.
 
 ## The flight map tooltip in a box (not released yet)
 
+The box was removed on 2026-12-28 (L6); T1-T3 are what was seen with it.
+
 | # | Check | Result |
 |---|---|---|
 | T1 | Hover a split: "SmartFlight" sits in the top edge of a thin box around all of SmartFlight's text, no line runs through text or outside the tooltip, no text touches the right edge, the coins look like the game's, and a percentage follows the saving and the time difference | OK (2026-12-25, Anton's screenshot of Menethil Harbor → Darkshire). Anton then asked for the percentage right after the amount: "99c (15%) cheaper" |
@@ -75,4 +77,4 @@ returns can be read from play that is recorded anyway.
 | L3 | Menethil Harbor map in cheapest mode, hover Darkshire: the green line goes Thelsamar, Ironforge, Stormwind, Darkshire, with rings only on Thelsamar and Darkshire. With `/sf debug` on, the first ticket, which isn't under the mouse, "flies Menethil Harbor > Thelsamar (game)" (`/probe` sfline-2) | Line seen OK (2026-12-27, owner: "the green line looked correct now"); he found it hard to tell from the game's line where they overlap (L4). The `/sf debug` text is still open |
 | L4 | Menethil Harbor map in cheapest mode, hover Darkshire: the green line is dashed, the game's black line shows in the gaps, and both can be told apart (`/probe` sfline-3) | Looks good (2026-12-28, owner: "the green lines look good") |
 | L5 | Menethil Harbor map in cheapest mode, hover Darkshire: a green circle round Thelsamar with "1" above it, on top of the lines, with no glow; Darkshire keeps its gold glow and has no circle; no dashes inside the circle or over any flight master icon on the way (`/probe` sfline-4) | open |
-| L6 | With RestedXP Guides on, hover a split: its time ("5:09") sits clearly below SmartFlight's box (`/probe` sfline-5) | open |
+| L6 | Hover a split: SmartFlight's text is under its heading with no box, and RestedXP Guides' time ("5:09") under it overlaps nothing (`/probe` sfline-5) | open |
