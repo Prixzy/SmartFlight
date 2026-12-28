@@ -27,6 +27,8 @@ An agent may prepare steps 1–5 and suggest the version; the owner does 6–8.
 1. Move `## [Unreleased]` entries in `CHANGELOG.md` to `## [x.y.z] - YYYY-MM-DD`.
 2. Replace the contents of `RELEASE_NOTES.md` with that version's section, under the heading
    `# SmartFlight x.y.z`. If this is skipped, CurseForge shows the previous version's notes.
+   Keep the "Full history" line with its "Report a bug" link, as full GitHub addresses: relative links
+   don't work on CurseForge.
 3. Set `## Version: x.y.z` in `SmartFlight.toc`.
 4. Update the status in `docs/roadmap.md` ("x.y.z released YYYY-MM-DD") and the kit's
    `PLAN.md` phase row (kit PR), so nothing still says "not released".
