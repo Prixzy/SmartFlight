@@ -9,12 +9,12 @@ This repo depends on the kit repo **in a sibling folder**:
 ```
 <parent>/
 ├── SmartFlight/      (this repo)
-└── wow-addon-kit/    https://github.com/ProgTon/wow-addon-kit
+└── wow-addon-kit/    https://github.com/Prixzy/wow-addon-kit
 ```
 
 1. If `../wow-addon-kit/AGENTS.md` doesn't exist, stop and get the kit before doing anything else:
-   - locally: `git clone https://github.com/ProgTon/wow-addon-kit.git ../wow-addon-kit`
-   - in a Claude Code cloud session: attach the `ProgTon/wow-addon-kit` repository (it's cloned
+   - locally: `git clone https://github.com/Prixzy/wow-addon-kit.git ../wow-addon-kit`
+   - in a Claude Code cloud session: attach the `Prixzy/wow-addon-kit` repository (it's cloned
      next to this one).
 2. If `../wow-addon-kit/vendor/forever/VERSION` doesn't exist, run
    `../wow-addon-kit/flavors/forever/update-api.sh` (downloads the Forever API reference).
