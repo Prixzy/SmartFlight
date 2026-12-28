@@ -33,7 +33,7 @@ for in-game tests. Without them only `Broker.lua` does nothing.
 | `History.lua` | The flight log (every flight and trip, compact strings) and what the window shows from it: list rows by month, overview figures. Pure except `date()` | `InitHistory`, `LogFlight`, `LogTrip`, `JourneyLegs`, `HistoryItems`, `HistoryRows`, `HistorySummary`, `HistoryCharacters`, `ShortName`, `TripDirect`, `SplitSums`, `SavedPercent`, `TimePercent` |
 | `Router.lua` | Route search (Dijkstra), and the time of a ticket that flies through other flight masters. Pure: everything comes in as functions | `FindRoute`, `SplitSaving`, `TicketTime` |
 | `UI.lua` | Formatting and frame helpers; picks templates only if `DoesTemplateExist` says the client has them | `FormatMoney`, `FormatTime`, `Percent`, `Template`, `CreateBackdropFrame`, `CreateButton`, `CreateCheck` |
-| `MapOverlay.lua` | Draws a split route on the flight map (a line along the way each ticket flies, numbered rings on stops, gold ring on the destination) on SmartFlight's own frame over `TaxiFrame` | `ShowRouteOnMap`, `ClearRouteOnMap`, `RouteSegments` |
+| `MapOverlay.lua` | Draws a split route on the flight map (a line along the way each ticket flies, numbered circles round stopovers, gold glow on the destination) on SmartFlight's own frame over `TaxiFrame` | `ShowRouteOnMap`, `ClearRouteOnMap`, `RouteSegments` |
 | `MapTooltip.lua` | SmartFlight's part of a destination's flight map tooltip: the lines, and the box around them with the title in its top edge (own frame, child of `GameTooltip`) | `AddMapTooltip`, `PlaceMapTooltip`, `HideMapTooltipBox` |
 | `Core.lua` | Events, hooks, map scan, what the tooltip says, the split on the table (offer), flight map side panel with Go button, flight timing, `/sf` | `RefreshUI`, `BuyWhenPriced`, `StopWaitingPurchase` |
 | `Window.lua` | The SmartFlight window in the Achievements/Statistics look (as Countless): tabs Overview / History / Settings on the left with the flight or trip under way below them; the History and Overview lists draw a fixed set of reused rows | `ToggleWindow`, `GetWindow`, `RefreshWindow`, `TripStatus`, `TotalsText`, `RowText`, `OverviewRows` |
@@ -220,12 +220,12 @@ that the real client behaves like the stubs.
   calls `ns.RefreshUI()`, which refreshes both; total saved, "More" (opens the window), logo.
 - **Map overlay** (`MapOverlay.lua`), unless `mapDrawings` is off (then `RefreshMapRoute` clears
   it; tooltips and the panel are unchanged): the rest of the trip under way, else the offer, as a green
-  line along the way each ticket flies (`TicketRoute`; rings only where the player lands), numbered rings on the stops and a gold ring on the destination. Each stopover also gets a circle
+  line along the way each ticket flies (`TicketRoute`; marks only where the player lands) and a gold glow on the destination. Each stopover gets a circle
   (radius 14, the next stop 18; 24 lines with a dark edge) with its number above it. The line is dashed (8 units on, about 6 off, a dash at both ends of each segment) on top of
   the game's own route line, which shows in the gaps. `ns.MAP_LINE_STYLE` sets this: `offset` runs it
   that many units to the right of the game's line, as flown (lines are then joined at corners up to
   120°), and `dash = 0` makes it solid. Without button positions the line is solid and straight. During
-  a trip, the next stop gets a bigger ring labelled "Next" (e.g. when Fly On at stops is off or
+  a trip, the next stop gets a bigger circle labelled "Next" (e.g. when Fly On at stops is off or
   Shift was held).
   Anchored to the node buttons: the button the hover hook received, else `TaxiButton<index>`.
   Redrawn one frame after `TAXIMAP_OPENED`, since Blizzard may place its buttons after that event.
