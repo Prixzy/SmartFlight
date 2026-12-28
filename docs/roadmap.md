@@ -1,7 +1,7 @@
 # SmartFlight roadmap
 
 Decisions, open questions and next work. Update this file when a decision is made or a
-question is answered. Last updated: 2026-12-28 (0.10.0 release; in-game results in `docs/in-game-checks.md`).
+question is answered. Last updated: 2026-12-28 (1.0.0 release; in-game results in `docs/in-game-checks.md`).
 
 ## Goal
 
@@ -118,7 +118,7 @@ The debug tooltip shows which step was used for each leg.
 - **0.9.0 released 2026-12-21** (PR #27, tag `v0.9.0`): #21 (split accuracy), #22 (split on the
   map, Go and Clear, Fly On at stops), #23 (every flight kept, window with tabs). Tested in game
   2026-12-19 and 2026-12-21; still open: #21 checks 2–4 (`docs/in-game-checks.md`, `/probe`).
-- **0.10.0 released 2026-12-28** (tag `v0.10.0`): the review fixes (#33), savings also as percentages
+- **1.0.0 released 2026-12-28** (tag `v1.0.0`): the review fixes (#33), savings also as percentages
   (#35), the new flight map tooltip (#36, #43, #44), and flight times and a dashed green line that follow
   the way a ticket flies, with circles round stopovers (#37, #39, #40, #42). Checks L1-L3 passed
   (2026-12-28): the game tells the way of a ticket from the open map's flight master; later tickets are guessed.
@@ -145,7 +145,7 @@ Decisions when Anton asks for it to be built.
 Machine setup (VS Code, `deploy.conf`, the API download, the plugin) is in the kit's `PLAN.md`
 checklist, not repeated here.
 
-- [ ] 0.10.0: check the new CurseForge file (release-workflow step 8); it is also the first tag since the
+- [ ] 1.0.0: check the new CurseForge file (release-workflow step 8); it is also the first tag since the
       GitHub account became Prixzy, so it tests the webhook.
 - [ ] 0.9.0 (tagged 2026-12-21): check the CurseForge ZIP contents. The file type (release), game
       version, changelog and GitHub release were checked on 2026-12-23.

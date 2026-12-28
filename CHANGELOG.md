@@ -4,7 +4,7 @@ All notable changes to **SmartFlight** are documented in this file.
 
 ## [Unreleased]
 
-## [0.10.0] - 2026-12-28
+## [1.0.0] - 2026-12-28
 
 ### Added
 

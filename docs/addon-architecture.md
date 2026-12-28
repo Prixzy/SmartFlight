@@ -1,6 +1,6 @@
 # SmartFlight architecture
 
-Describes the code of the next version (0.10.0 plus `CHANGELOG.md` `[Unreleased]`). Update it in the same
+Describes the code of the next version (1.0.0 plus `CHANGELOG.md` `[Unreleased]`). Update it in the same
 change as the code it describes. Price and time rules are explained in `docs/roadmap.md`
 ("Price model", "Time model").
 
