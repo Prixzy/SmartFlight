@@ -7,6 +7,7 @@ local WHITE, GREY, GREEN, ORANGE, BLUE = "|cffffffff", "|cffaaaaaa", "|cff33ff66
 local GOLD = "|cffffd100"
 local EST = GREY .. " (est.)|r"
 local COIN_SIZE = 12
+local LOGO = "|TInterface\\AddOns\\SmartFlight\\logo-emblem:16:16|t " -- before the heading
 
 -------------------------------------------------------------------------------
 -- The text
@@ -85,7 +86,7 @@ end
 --   canTake      Shift-click takes the split
 function ns.AddMapTooltip(info)
   GameTooltip:AddLine(" ")
-  GameTooltip:AddLine(GOLD .. "SmartFlight|r")
+  GameTooltip:AddLine(LOGO .. GOLD .. "SmartFlight|r")
   if info.trip then
     Line("|cff00ff00" .. info.trip .. "|r")
   end

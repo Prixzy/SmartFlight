@@ -1135,7 +1135,9 @@ test("the flight map tooltip: SmartFlight's text, with no frame of its own", fun
   madeUp()
   hover(2)
   local text = table.concat(tooltip, "\n"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-  eq(text, table.concat({ " ", "SmartFlight", "Direct flight || 3m 20s", " ", "Cheaper with a stop",
+  eq(text, table.concat({ " ",
+    "|TInterface\\AddOns\\SmartFlight\\logo-emblem:16:16|t SmartFlight",
+    "Direct flight || 3m 20s", " ", "Cheaper with a stop",
     "Buy a new ticket at Beta", "3s 0c (est.) || 7s 0c (70%) cheaper", "4m 25s || 1m 5s (33%) longer", " ",
     "Shift-click to take this route" }, "\n"), "cheapest")
   for _, f in ipairs(frames) do
