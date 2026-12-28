@@ -1671,8 +1671,8 @@ end)
 
 test("with an offset the green line runs beside the game's line, to the right as flown", function()
   local style = ns.MAP_LINE_STYLE
-  local offset, dash = style.offset, style.dash
-  style.offset, style.dash = 6, 0
+  local offset, dash, clear = style.offset, style.dash, style.clear
+  style.offset, style.dash, style.clear = 6, 0, 0
   local places = { A = { 0, 0 }, B = { 100, 0 }, C = { 100, 100 }, D = { 0, 5 } }
   local buttons = {}
   for name, place in pairs(places) do
@@ -1708,10 +1708,12 @@ test("with an offset the green line runs beside the game's line, to the right as
   buttons.C.GetCenter = function() end
   eq(drawn({ "B", "C" }), "B(0.0,0.0)>C(0.0,0.0)", "no place known: straight")
   ns.ClearRouteOnMap()
-  style.offset, style.dash = offset, dash
+  style.offset, style.dash, style.clear = offset, dash, clear
 end)
 
 test("the green line is dashed, on the game's line, with a dash at both ends", function()
+  local clear = ns.MAP_LINE_STYLE.clear
+  ns.MAP_LINE_STYLE.clear = 0
   local function node(name, x, y)
     return { name = name, GetCenter = function()
       return x, y
@@ -1739,6 +1741,16 @@ test("the green line is dashed, on the game's line, with a dash at both ends", f
   out = drawn({ "B", "C" })
   eq(table.concat(out, " "), "B 0,0>C 0,0", "too short for two dashes: solid, and no old dashes left")
   eq(table.concat(drawn({ "A", "D" }), " "), "A 0,0>D 0,0", "no place known: solid")
+  -- With the line stopping short of the flight masters (here 11, at a stopover its circle: 14).
+  ns.MAP_LINE_STYLE.clear = clear
+  out = drawn({ "A", "B" })
+  eq(out[1], "A 11,0>A 19,0", "starts beside the first node")
+  eq(out[#out], "A 81,0>A 89,0", "ends before the last one")
+  buttons.E = node("E", 200, 0)
+  out = table.concat(drawn({ "A", "B", "E" }), " ")
+  eq(out:find("A 78,0>A 86,0", 1, true) ~= nil, true, "stops at the stopover's circle")
+  eq(out:find("B 14,0>B 22,0", 1, true) ~= nil, true, "and starts again at its other side")
+  eq(#drawn({ "B", "C" }), 0, "nodes too close for a line")
   ns.ClearRouteOnMap()
 end)
 

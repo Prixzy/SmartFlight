@@ -222,7 +222,9 @@ that the real client behaves like the stubs.
   it; tooltips and the panel are unchanged): the rest of the trip under way, else the offer, as a green
   line along the way each ticket flies (`TicketRoute`; marks only where the player lands) and a gold glow on the destination. Each stopover gets a circle
   (radius 14, the next stop 18; 24 lines with a dark edge) with its number above it. The line is dashed (8 units on, about 6 off, a dash at both ends of each segment) on top of
-  the game's own route line, which shows in the gaps. `ns.MAP_LINE_STYLE` sets this: `offset` runs it
+  the game's own route line, which shows in the gaps.
+  It stops 11 units from each flight master it passes (at a stopover, at the circle), so the icons stay
+  visible; `clear = 0` runs it to the middle of the nodes. `ns.MAP_LINE_STYLE` sets this: `offset` runs it
   that many units to the right of the game's line, as flown (lines are then joined at corners up to
   120°), and `dash = 0` makes it solid. Without button positions the line is solid and straight. During
   a trip, the next stop gets a bigger circle labelled "Next" (e.g. when Fly On at stops is off or

@@ -10,7 +10,9 @@ local STOP_COLOR = { 0.2, 1, 0.4 }
 local GOAL_COLOR = { 1, 0.82, 0 }
 -- The game draws its own route line from node to node. Ours is dashed, so theirs shows in the gaps.
 -- offset: how far to the right of theirs ours runs (6 puts it beside it). dash = 0: a solid line.
-local STYLE = { offset = 0, dash = 8, gap = 6 }
+-- clear: how far from a flight master the line stops, so its icon stays visible (at a stopover it
+-- stops at the circle instead). 0: it runs to the middle of the node.
+local STYLE = { offset = 0, dash = 8, gap = 6, clear = 11 }
 ns.MAP_LINE_STYLE = STYLE
 -- A corner sharper than this (cosine of the turn: 120 degrees) isn't joined, or the corner point
 -- would stick far out.
@@ -157,12 +159,10 @@ local function Corner(a, b)
   return { (a[1] + b[1]) * scale, (a[2] + b[2]) * scale }
 end
 
--- Draws one segment in dashes, with a dash at both ends. from, to: where the ends sit from the
--- segment's two nodes. way: from the first node to the second. used: lines taken so far. Returns the
--- new count, or nil if the segment is too short for two dashes.
-local function DrawDashes(node, from, to, way, used)
-  local dx, dy = way[3] + to[1] - from[1], way[4] + to[2] - from[2]
-  local length = math.sqrt(dx * dx + dy * dy)
+-- Draws one segment in dashes, with a dash at both ends. from: where the first end sits from node.
+-- dx, dy, length: the way from that end to the other. used: lines taken so far. Returns the new
+-- count, or nil if the segment is too short for two dashes.
+local function DrawDashes(node, from, dx, dy, length, used)
   local count = math.floor((length + STYLE.gap) / (STYLE.dash + STYLE.gap) + 0.5)
   if count < 2 then
     return nil
@@ -181,8 +181,9 @@ local function DrawDashes(node, from, to, way, used)
 end
 
 -- Draws the segments: each STYLE.offset to the right of the straight way between its two nodes, as
--- flown, so with an offset the way there and the way back don't cover each other.
-local function DrawSegments()
+-- flown, so with an offset the way there and the way back don't cover each other. clearOf: node
+-- button -> how far from it the line stops, where that isn't STYLE.clear.
+local function DrawSegments(clearOf)
   local right = {}
   for i, segment in ipairs(segments) do
     right[i] = RightOf(segment[1], segment[2])
@@ -194,15 +195,32 @@ local function DrawSegments()
     local before, after = segments[i - 1], segments[i + 1]
     local from = before and before[2] == segment[1] and Corner(right[i - 1], n) or own
     local to = after and after[1] == segment[2] and Corner(n, right[i + 1]) or own
-    local dashed = n and STYLE.dash > 0 and DrawDashes(segment[1], from, to, n, used)
-    if dashed then
-      used = dashed
-    else
-      used = used + 1
-      local l = Line(used)
-      l:SetStartPoint("CENTER", segment[1], from[1], from[2])
-      l:SetEndPoint("CENTER", segment[2], to[1], to[2])
-      l:Show()
+    local dx, dy, length
+    if n then -- cut both ends short of their nodes
+      dx, dy = n[3] + to[1] - from[1], n[4] + to[2] - from[2]
+      length = math.sqrt(dx * dx + dy * dy)
+      local first = STYLE.clear > 0 and clearOf[segment[1]] or STYLE.clear
+      local last = STYLE.clear > 0 and clearOf[segment[2]] or STYLE.clear
+      local left = length - first - last
+      if left > 0 then
+        local ux, uy = dx / length, dy / length
+        from = { from[1] + ux * first, from[2] + uy * first }
+        to = { to[1] - ux * last, to[2] - uy * last }
+        dx, dy = ux * left, uy * left
+      end
+      length = left
+    end
+    if not length or length > 0 then -- else the two nodes are too close for a line between them
+      local dashed = length and STYLE.dash > 0 and DrawDashes(segment[1], from, dx, dy, length, used)
+      if dashed then
+        used = dashed
+      else
+        used = used + 1
+        local l = Line(used)
+        l:SetStartPoint("CENTER", segment[1], from[1], from[2])
+        l:SetEndPoint("CENTER", segment[2], to[1], to[2])
+        l:Show()
+      end
     end
   end
 end
@@ -218,6 +236,7 @@ function ns.ShowRouteOnMap(path, buttonOf, nextLabel, routeOf)
     return 0
   end
   local shown, from = 0, path[1]
+  local clearOf = {}
   for i = 2, #path do
     local b = buttonOf(path[i])
     if b then
@@ -238,6 +257,7 @@ function ns.ShowRouteOnMap(path, buttonOf, nextLabel, routeOf)
       if i < #path then
         radius = isNext and NEXT_CIRCLE_RADIUS or CIRCLE_RADIUS
         ShowCircle(i - 1, b, radius)
+        clearOf[b] = radius
       end
       if isNext or radius then
         label:SetText(isNext and nextLabel or tostring(i - 1))
@@ -254,7 +274,7 @@ function ns.ShowRouteOnMap(path, buttonOf, nextLabel, routeOf)
     end
     from = path[i]
   end
-  DrawSegments()
+  DrawSegments(clearOf)
   return shown
 end
 
