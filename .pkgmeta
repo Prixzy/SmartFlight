@@ -2,6 +2,10 @@
 # The ZIP must contain only what the game needs, in a folder matching SmartFlight.toc.
 package-as: SmartFlight
 
+# No extra "-nolib" zip (without the libraries). CurseForge makes one for each full release
+# unless this says no, and rejected Countless 1.0.0's and SmartFlight 1.0.0's as duplicates.
+enable-nolib-creation: no
+
 # Libraries fetched at packaging time (not stored in this repo). Same sources as WeakAuras,
 # BigWigs, Bartender4 and others use. For local testing, deploy.sh builds with the packager.
 externals:
